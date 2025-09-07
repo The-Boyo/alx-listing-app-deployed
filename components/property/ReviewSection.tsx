@@ -1,0 +1,47 @@
+import axios from "axios";
+import { useState, useEffect } from "react";
+
+interface ReviewProps {
+	id: number;
+	comment: string;
+}
+
+const ReviewSection = ({ propertyId }: { propertyId: number }) => {
+	const [reviews, setReviews] = useState([]);
+	const [loading, setLoading] = useState(true);
+
+	useEffect(() => {
+		const fetchReviews = async () => {
+			try {
+				const response = await axios.get(
+					`/api/properties/${propertyId}/reviews`
+				);
+				setReviews(response.data);
+			} catch (error) {
+				console.error("Error fetching reviews:", error);
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		fetchReviews();
+	}, [propertyId]);
+
+	if (loading) {
+		return <p>Loading reviews...</p>;
+	}
+
+	console.log(reviews);
+
+	return (
+		<div>
+			{reviews?.map((review: ReviewProps) => (
+				<div key={review.id}>
+					<p>{review.comment}</p>
+				</div>
+			))}
+		</div>
+	);
+};
+
+export default ReviewSection;
